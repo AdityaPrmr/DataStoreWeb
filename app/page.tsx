@@ -8,6 +8,13 @@ export default function Home() {
   const [result, setResult] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const [quickPassword, setQuickPassword] = useState("");
+  const [quickText, setQuickText] = useState("");
+  const [quickResult, setQuickResult] = useState("");
+
+  const [OutputPassword, setOutputPassword] = useState("");
+  const [OutputText, setOutputText] = useState("");
+
   async function callApi(path: string) {
     try {
       setLoading(true); 
@@ -145,6 +152,62 @@ const allowedChars = [
 
     URL.revokeObjectURL(url);
   }
+
+  async function callQuickApi(endpoint: string) {
+    try {
+      setLoading(true);
+      const res = await fetch(`https://datastore-1mtx.onrender.com/${endpoint}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          text: quickText,
+          password: quickPassword,
+        }),
+      });
+
+      if (!res.ok) throw new Error("API Error");
+
+      const json = await res.json();
+      setQuickResult(json.data); // handle API response
+      if(json.data == true)
+      {
+        alert("Operation Sucessfull");
+      }
+    } catch (error: any) {
+      setQuickResult("Error: " + error.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  
+  async function callOutputApi(endpoint: string) {
+    try {
+      setLoading(true);
+      const res = await fetch(`https://datastore-1mtx.onrender.com/${endpoint}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          password: OutputPassword,
+        }),
+      });
+
+      if (!res.ok) throw new Error("API Error");
+
+      const json = await res.json();
+      console.log(json);
+      setOutputText(json.data || json.decp || "No result"); // handle API response
+    } catch (error: any) {
+      setQuickResult("Error: " + error.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
 
   return (<>
 
@@ -329,6 +392,113 @@ const allowedChars = [
           Download .txt
         </button>
       </div>
+    </div>
+    {/* -------------------- New Section -------------------- */}
+    <div style={{ marginTop: "40px", padding: "20px", border: "1px solid #ccc", borderRadius: "8px" }}>
+      <h2 style={{ marginBottom: "15px" }}>💡 Quick Encrypt</h2>
+
+      {/* Password Input */}
+      <div style={{ marginBottom: "15px" }}>
+        <label style={{ display: "block", marginBottom: "5px" }}>Password</label>
+        <input
+          type="password"
+          value={quickPassword}
+          onChange={(e) => setQuickPassword(e.target.value)}
+          placeholder="Enter password..."
+          style={{ padding: "10px", width: "100%", borderRadius: "6px", border: "1px solid #ccc" }}
+        />
+      </div>
+
+      {/* Multi-line Text Input */}
+      <div style={{ marginBottom: "15px" }}>
+        <label style={{ display: "block", marginBottom: "5px" }}>Text</label>
+        <textarea
+          value={quickText}
+          onChange={(e) => setQuickText(e.target.value)}
+          placeholder="Enter text..."
+          rows={6}   // ⬅️ number of visible lines
+          style={{
+            padding: "10px",
+            width: "100%",
+            borderRadius: "6px",
+            border: "1px solid #ccc",
+            resize: "vertical",  // allow vertical resize
+            minHeight: "100px",
+          }}
+        />
+      </div>
+
+      {/* Submit Button */}
+      <button
+        onClick={() => callQuickApi("append")}
+        style={{
+          padding: "12px 24px",
+          borderRadius: "6px",
+          border: "none",
+          cursor: "pointer",
+          background: "#ff6600",
+          color: "white",
+        }}
+      >
+        Submit
+      </button>
+
+      {/* Result */}
+      {quickResult && (
+        <pre style={{ marginTop: "20px", background: "#f7f7f7", padding: "15px", borderRadius: "6px", whiteSpace: "pre-wrap" }}>
+          {quickResult}
+        </pre>
+      )}
+    </div>
+    {/* -------------------- Output Box Section -------------------- */}
+          <div style={{ marginTop: "40px", padding: "20px", border: "1px solid #ccc", borderRadius: "8px" }}>
+      <h2 style={{ marginBottom: "15px" }}>💡 Quick Decrypt</h2>
+
+      {/* Password Input */}
+      <div style={{ marginBottom: "15px" }}>
+        <label style={{ display: "block", marginBottom: "5px" }}>Password</label>
+        <input
+          type="password"
+          value={OutputPassword}
+          onChange={(e) => setOutputPassword(e.target.value)}
+          placeholder="Enter password..."
+          style={{ padding: "10px", width: "100%", borderRadius: "6px", border: "1px solid #ccc" }}
+        />
+      </div>
+
+      {/* Multi-line Text Input */}
+      <div style={{ marginBottom: "15px" }}>
+        <label style={{ display: "block", marginBottom: "5px" }}>Text</label>
+        <textarea
+          value={OutputText}
+          onChange={(e) => setOutputText(e.target.value)}
+          placeholder="Enter text..."
+          rows={6}   // ⬅️ number of visible lines
+          style={{
+            padding: "10px",
+            width: "100%",
+            borderRadius: "6px",
+            border: "1px solid #ccc",
+            resize: "vertical",  // allow vertical resize
+            minHeight: "100px",
+          }}
+        />
+      </div>
+
+      {/* Submit Button */}
+      <button
+        onClick={() => callOutputApi("check")}
+        style={{
+          padding: "12px 24px",
+          borderRadius: "6px",
+          border: "none",
+          cursor: "pointer",
+          background: "#ff6600",
+          color: "white",
+        }}
+      >
+        Submit
+      </button>
     </div>
     <style>{`
       @keyframes spin {
